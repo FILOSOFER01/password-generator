@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import type { HistoryEntry } from "@/lib/types";
+import { useCopyToClipboard } from "@/lib/useCopyToClipboard";
 import { CheckIcon, CopyIcon, EyeIcon, EyeOffIcon, TrashIcon } from "./icons";
 
 type HistoryPanelProps = {
@@ -47,18 +48,9 @@ export function HistoryPanel({ entries, onClear }: HistoryPanelProps) {
 
 function HistoryRow({ entry }: { entry: HistoryEntry }) {
   const [revealed, setRevealed] = useState(false);
-  const [copied, setCopied] = useState(false);
-
-  async function handleCopy() {
-    try {
-      await navigator.clipboard.writeText(entry.password);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 1500);
-    } catch {
-      // Clipboard access can be denied by the browser; the row already
-      // supports revealing the password so the user can copy it manually.
-    }
-  }
+  // Clipboard errors are ignored here: the row already supports revealing
+  // the password so the user can copy it manually if permission is denied.
+  const [copied, copyToClipboard] = useCopyToClipboard(1500);
 
   return (
     <li className="flex animate-fade-in items-center gap-2 rounded-lg border border-zinc-200 bg-white px-3 py-2 dark:border-zinc-800 dark:bg-zinc-900/60">
@@ -81,7 +73,7 @@ function HistoryRow({ entry }: { entry: HistoryEntry }) {
       </button>
       <button
         type="button"
-        onClick={handleCopy}
+        onClick={() => copyToClipboard(entry.password)}
         aria-label="Copy this password"
         className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-zinc-500 transition-colors hover:bg-zinc-100 hover:text-zinc-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-50"
       >

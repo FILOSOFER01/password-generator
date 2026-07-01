@@ -9,6 +9,7 @@ import {
 } from "@/lib/generatePassword";
 import { calculateEntropy, getStrengthLevel } from "@/lib/passwordStrength";
 import type { HistoryEntry } from "@/lib/types";
+import { useCopyToClipboard } from "@/lib/useCopyToClipboard";
 import { HistoryPanel } from "./HistoryPanel";
 import { LengthSlider } from "./LengthSlider";
 import { OptionToggle } from "./OptionToggle";
@@ -42,7 +43,7 @@ export function PasswordGenerator() {
   const [options, setOptions] = useState<CharsetOptions>(DEFAULT_OPTIONS);
   const [password, setPassword] = useState(initialPassword);
   const [history, setHistory] = useState<HistoryEntry[]>([]);
-  const [copied, setCopied] = useState(false);
+  const [copied, copyToClipboard, resetCopied] = useCopyToClipboard();
   const [error, setError] = useState<string | null>(null);
 
   const noCharsetSelected = !options.uppercase && !options.lowercase && !options.numbers && !options.symbols;
@@ -52,7 +53,7 @@ export function PasswordGenerator() {
       const next = generatePassword(length, options);
       setPassword(next);
       setError(null);
-      setCopied(false);
+      resetCopied();
       setHistory((prev) =>
         [{ id: ++historyIdCounter, password: next, createdAt: Date.now() }, ...prev].slice(0, MAX_HISTORY)
       );
@@ -64,7 +65,7 @@ export function PasswordGenerator() {
         throw err;
       }
     }
-  }, [length, options]);
+  }, [length, options, resetCopied]);
 
   function toggleOption(key: keyof CharsetOptions) {
     setOptions((prev) => ({ ...prev, [key]: !prev[key] }));
@@ -72,11 +73,8 @@ export function PasswordGenerator() {
 
   async function handleCopy() {
     if (!password) return;
-    try {
-      await navigator.clipboard.writeText(password);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 2000);
-    } catch {
+    const ok = await copyToClipboard(password);
+    if (!ok) {
       setError("Copy failed — select the password text and copy it manually.");
     }
   }

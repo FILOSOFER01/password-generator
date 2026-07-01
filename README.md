@@ -2,7 +2,7 @@
 
 A fast, accessible password generator that runs entirely in your browser. Nothing you generate is ever sent to a server.
 
-**Live demo:** https://password-generator.vercel.app
+**Live demo:** https://password-generator-iota-lovat-10.vercel.app
 
 ## Overview
 
@@ -58,7 +58,7 @@ npm run lint    # run ESLint
 
 ## Live Demo
 
-https://password-generator.vercel.app
+https://password-generator-iota-lovat-10.vercel.app
 
 ## License
 

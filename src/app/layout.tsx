@@ -15,7 +15,7 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-const siteUrl = "https://password-generator.vercel.app";
+const siteUrl = "https://password-generator-iota-lovat-10.vercel.app";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
